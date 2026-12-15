@@ -1,10 +1,11 @@
 import mongoose from "mongoose";
 
 const reviewSchema = new mongoose.Schema({
-    serviceId: {
+    contractId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Service",
-        required: true
+        ref: "Contrato",
+        required: true,
+        unique: true
     },
     passengerId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -16,7 +17,7 @@ const reviewSchema = new mongoose.Schema({
         ref: "User",
         required: true
     },
-    notice: {
+    rating: {
         type: Number,
         required: true,
         min: 1,

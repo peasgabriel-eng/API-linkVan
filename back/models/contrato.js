@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const serviceSchema = new mongoose.Schema({
+const contratoSchema = new mongoose.Schema({
     requestId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Request",
@@ -39,6 +39,6 @@ const serviceSchema = new mongoose.Schema({
     timestamps: true
 });
 
-const Service = mongoose.model("Service", serviceSchema);
+const Contrato = mongoose.model("Contrato", contratoSchema);
 
-export default Service;
+export default Contrato;
