@@ -3,7 +3,6 @@ import Request from "../models/request.js";
 import Vehicle from "../models/vehicle.js";
 import Contrato from "../models/contrato.js";
 
-// Criar interesse
 const createInterest = async (requestId, driverId, data) => {
     const { vehicleId, proposedPrice, message } = data;
 
@@ -59,11 +58,12 @@ const createInterest = async (requestId, driverId, data) => {
 
     const interestExists = await Interest.findOne({
         requestId,
-        driverId
+        driverId,
+        status: { $in: ["pendente", "aceito"] }
     });
 
     if (interestExists) {
-        const error = new Error("Você já demonstrou interesse nesta solicitação");
+        const error = new Error("Você já possui um interesse ativo nesta solicitação");
         error.statusCode = 400;
         throw error;
     }
@@ -80,7 +80,6 @@ const createInterest = async (requestId, driverId, data) => {
     return interest;
 };
 
-// Consultar interesses de uma solicitação
 const getRequestInterests = async (requestId, passengerId) => {
     const request = await Request.findById(requestId);
 
@@ -101,14 +100,12 @@ const getRequestInterests = async (requestId, passengerId) => {
     return interests;
 };
 
-// Consultar meus interesses
 const getMyInterests = async (driverId) => {
     const interests = await Interest.find({ driverId });
 
     return interests;
 };
 
-// Aceitar interesse
 const acceptInterest = async (interestId, passengerId) => {
     const interest = await Interest.findById(interestId);
 
@@ -172,7 +169,6 @@ const acceptInterest = async (interestId, passengerId) => {
     return contract;
 };
 
-// Recusar interesse
 const rejectInterest = async (interestId, passengerId) => {
     const interest = await Interest.findById(interestId);
 
@@ -209,7 +205,6 @@ const rejectInterest = async (interestId, passengerId) => {
     return interest;
 };
 
-// Retirar meu interesse
 const withdrawInterest = async (interestId, driverId) => {
     const interest = await Interest.findById(interestId);
 

@@ -38,11 +38,6 @@ const interestSchema = new mongoose.Schema({
     timestamps: true
 });
 
-interestSchema.index(
-    { requestId: 1, driverId: 1 },
-    { unique: true }
-);
-
 const Interest = mongoose.model("Interest", interestSchema);
 
 export default Interest;
