@@ -1,42 +1,43 @@
-import requestService from "../services/requestService.js"
+import requestService from "../services/requestService.js";
 
-const createRequest = async (req, res) => {
+const createRequest = async (req, res, next) => {
     try {
-        const request = await requestService.createRequest(req.body)
+        const request = await requestService.createRequest(
+            req.user._id,
+            req.body
+        );
 
-        res.status(201).json({
-            message: "Solicitação criada com sucesso!",
+        return res.status(201).json({
+            message: "Solicitação criada com sucesso",
             data: request
-        })
+        });
 
     } catch (error) {
-        res.status(error.statusCode || 500).json({
-            message: error.message || "Erro ao criar solicitação"
-        })
+        next(error);
     }
-}
+};
 
 const getAllRequest = async (req, res, next) => {
     try {
-        const request = await requestService.getAllRequest()
+        const requests = await requestService.getAllRequest();
 
-        res.status(200).json({
-            message: "Disponibilidades encontradas com sucesso",
-            total: request.length,
-            data: request
-        })
+        return res.status(200).json({
+            message: "Solicitações encontradas com sucesso",
+            total: requests.length,
+            data: requests
+        });
 
     } catch (error) {
-        next(error)
+        next(error);
     }
-}
+};
 
 const getAvailableRequests = async (req, res, next) => {
     try {
         const requests = await requestService.getAvailableRequests();
 
-        res.status(200).json({
-            message: "Solicitações disponíveis encontradas com sucesso!",
+        return res.status(200).json({
+            message: "Solicitações disponíveis encontradas",
             total: requests.length,
             data: requests
         });
@@ -48,10 +49,12 @@ const getAvailableRequests = async (req, res, next) => {
 
 const getMyRequests = async (req, res, next) => {
     try {
-        const requests = await requestService.getMyRequests(req.params.passengerId);
+        const requests = await requestService.getMyRequests(
+            req.user._id
+        );
 
-        res.status(200).json({
-            message: "Suas solicitações foram encontradas com sucesso!",
+        return res.status(200).json({
+            message: "Suas solicitações foram encontradas",
             total: requests.length,
             data: requests
         });
@@ -63,46 +66,57 @@ const getMyRequests = async (req, res, next) => {
 
 const getRequestById = async (req, res, next) => {
     try {
-
-        console.log("ola")
-        const request = await requestService.getRequestById(req.params.id)
-
-        res.status(200).json({
-            message: "Solicitação encontrado com sucesso",
-            data: request
-        })
-    } catch (error) {
-        next(error)
-    }
-}
-
-
-const updateRequest = async (req, res, next) => {
-    try { 
-        const request = await requestService.updateRequest(req.params.id, req.body)
-
-        res.status(200).json({
-            message: "Solicitação editado com sucesso",
-            data: request
-        })
-    } catch (error) {
-        next(error)
-    }
-}
-
-const deleteRequest = async (req, res) => {
-    try {
-        await requestService.deleteRequest(req.params.id)
+        const request = await requestService.getRequestById(
+            req.params.id,
+            req.user._id,
+            req.user.typeUser,
+            req.user.role
+        );
 
         return res.status(200).json({
-            message: "Solicitação excluída com sucesso!"
-        })
+            message: "Solicitação encontrada com sucesso",
+            data: request
+        });
+
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        })
+        next(error);
     }
-}
+};
+
+const updateRequest = async (req, res, next) => {
+    try {
+        const request = await requestService.updateRequest(
+            req.params.id,
+            req.user._id,
+            req.body
+        );
+
+        return res.status(200).json({
+            message: "Solicitação atualizada com sucesso",
+            data: request
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+const deleteRequest = async (req, res, next) => {
+    try {
+        const request = await requestService.deleteRequest(
+            req.params.id,
+            req.user._id
+        );
+
+        return res.status(200).json({
+            message: "Solicitação cancelada com sucesso",
+            data: request
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
 
 export default {
     createRequest,
@@ -112,4 +126,4 @@ export default {
     getRequestById,
     updateRequest,
     deleteRequest
-}
+};

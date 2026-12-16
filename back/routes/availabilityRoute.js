@@ -1,18 +1,48 @@
 import express from "express";
 import availabilityController from "../controllers/availabilityController.js";
-
+import authMiddleware from "../middlewares/authMiddleware.js";
+import driverMiddleware from "../middlewares/driverMiddleware.js";
 
 const router = express.Router();
 
-router.post("/", availabilityController.createAvailability)
+router.post(
+    "/",
+    authMiddleware,
+    driverMiddleware,
+    availabilityController.createAvailability
+);
 
-router.get("/", availabilityController.getAllAvailabilty)
+router.get(
+    "/",
+    authMiddleware,
+    availabilityController.getAllAvailabilty
+);
 
-router.get("/:id", availabilityController.getAvailabilityById)
+router.get(
+    "/mine",
+    authMiddleware,
+    driverMiddleware,
+    availabilityController.getMyAvailability
+);
 
-router.patch("/:id", availabilityController.updateAvailability)
+router.get(
+    "/:id",
+    authMiddleware,
+    availabilityController.getAvailabilityById
+);
 
-router.delete("/:id", availabilityController.deleteAvaibility)
+router.patch(
+    "/:id",
+    authMiddleware,
+    driverMiddleware,
+    availabilityController.updateAvailability
+);
 
+router.delete(
+    "/:id",
+    authMiddleware,
+    driverMiddleware,
+    availabilityController.deleteAvaibility
+);
 
 export default router;

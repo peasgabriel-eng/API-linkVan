@@ -1,80 +1,71 @@
-import contratoService from "../services/contratoService.js"
+import contratoService from "../services/contratoService.js";
 
-const getMyContrato = async (req, res) => {
+const getMyContrato = async (req, res, next) => {
     try {
-        const { userId } = req.query
-
-        if (!userId) {
-            return res.status(400).json({
-                error: "ID do usuário é obrigatório."
-            })
-        }
-
-        const services = await contratoService.getMyContrato(userId)
+        const services = await contratoService.getMyContrato(
+            req.user._id
+        );
 
         return res.status(200).json({
-            message: "Seus serviços foram encontrados com sucesso!",
-            services
-        })
+            message: "Seus contratos foram encontrados com sucesso!",
+            data: services
+        });
 
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        })
+        next(error);
     }
-}
+};
 
-const getContractById = async (req, res) => {
+const getContractById = async (req, res, next) => {
     try {
-        const { id } = req.params;
-
-        const contract = await contratoService.getContractById(id);
+        const contract = await contratoService.getContractById(
+            req.params.id,
+            req.user._id,
+            req.user.role
+        );
 
         return res.status(200).json({
             message: "Contrato encontrado com sucesso!",
-            contract
+            data: contract
         });
 
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        });
+        next(error);
     }
 };
 
-const completeContract = async (req, res) => {
+const completeContract = async (req, res, next) => {
     try {
-        const { id } = req.params;
-
-        const contract = await contratoService.completeContract(id);
+        const contract = await contratoService.completeContract(
+            req.params.id,
+            req.user._id
+        );
 
         return res.status(200).json({
             message: "Contrato concluído com sucesso!",
-            contract
+            data: contract
         });
 
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        });
+        next(error);
     }
 };
 
-const cancelContract = async (req, res) => {
+const cancelContract = async (req, res, next) => {
     try {
-        const { id } = req.params;
-
-        const contract = await contratoService.cancelContract(id);
+        const contract = await contratoService.cancelContract(
+            req.params.id,
+            req.user._id,
+            req.user.role
+        );
 
         return res.status(200).json({
             message: "Contrato cancelado com sucesso!",
-            contract
+            data: contract
         });
 
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        });
+        next(error);
     }
 };
 
@@ -83,4 +74,4 @@ export default {
     getContractById,
     completeContract,
     cancelContract
-}
+};

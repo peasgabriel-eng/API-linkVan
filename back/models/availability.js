@@ -8,15 +8,27 @@ const availabilitySchema = new mongoose.Schema({
     },
     regions: {
         type: [String],
-        required: true
+        required: true,
+        validate: {
+            validator: (value) => value.length > 0,
+            message: "Informe pelo menos uma região"
+        }
     },
     dayWeek: {
         type: [String],
-        required: true
+        required: true,
+        validate: {
+            validator: (value) => value.length > 0,
+            message: "Informe pelo menos um dia da semana"
+        }
     },
     schedules: {
         type: [String],
-        required: true
+        required: true,
+        validate: {
+            validator: (value) => value.length > 0,
+            message: "Informe pelo menos um horário"
+        }
     },
     active: {
         type: Boolean,

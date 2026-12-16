@@ -1,12 +1,18 @@
 import Request from "../models/request.js";
 
-const createRequest = async (data) => {
-    const { passengerId, regions, daysWeek, departureSchedule, scheduleReturn, description, status } = data
+const createRequest = async (passengerId, data) => {
+    const {
+        regions,
+        daysWeek,
+        departureSchedule,
+        scheduleReturn,
+        description
+    } = data;
 
-    if (!passengerId || !regions || !daysWeek || !departureSchedule) {
-        const error = new Error("PassageiroId, regiões, dias e horários são obrigatórios")
-        error.statusCode = 400
-        throw error
+    if (!regions || !daysWeek || !departureSchedule || !scheduleReturn) {
+        const error = new Error("Regiões, dias e horários são obrigatórios");
+        error.statusCode = 400;
+        throw error;
     }
 
     const request = await Request.create({
@@ -16,76 +22,115 @@ const createRequest = async (data) => {
         departureSchedule,
         scheduleReturn,
         description,
-        status
-    })
+        status: "aberta"
+    });
 
-    return {
-        _id: request._id,
-        passengerId: request.passengerId,
-        regions: request.regions,
-        daysWeek: request.daysWeek,
-        departureSchedule: request.departureSchedule,
-        scheduleReturn: request.scheduleReturn,
-        description: request.description,
-        createdAt: request.createdAt,
-        updatedAt: request.updatedAt
-    }
-}
+    return request;
+};
 
 const getAllRequest = async () => {
-    return Request.find()
-}
+    return Request.find();
+};
 
 const getAvailableRequests = async () => {
-    const requests = await Request.find({ status: "aberta" });
-
-    return requests;
+    return Request.find({ status: "aberta" });
 };
 
 const getMyRequests = async (passengerId) => {
-    const requests = await Request.find({ passengerId });
-
-    return requests;
+    return Request.find({ passengerId });
 };
 
-const getRequestById = async (id) => {
+const getRequestById = async (id, userId, typeUser, role) => {
     const request = await Request.findById(id);
 
     if (!request) {
-        const error = new Error("Pedido não encontrado")
-        error.statusCode = 404
-        throw error
+        const error = new Error("Solicitação não encontrada");
+        error.statusCode = 404;
+        throw error;
     }
-    return request
-}
 
+    const isOwner = request.passengerId.toString() === userId.toString();
 
-const updateRequest = async (id, data) => {
-    const request = await Request.findByIdAndUpdate(id, data, {
-        new: true,
-        runValidators: true
-    })
+    if (
+        !isOwner &&
+        role !== "admin" &&
+        !(typeUser === "motorista" && request.status === "aberta")
+    ) {
+        const error = new Error("Você não pode consultar esta solicitação");
+        error.statusCode = 403;
+        throw error;
+    }
+
+    return request;
+};
+
+const updateRequest = async (id, passengerId, data) => {
+    const request = await Request.findById(id);
 
     if (!request) {
-        const error = new Error("Pedido não encontrado")
-        error.statusCode = 404
-        throw error
+        const error = new Error("Solicitação não encontrada");
+        error.statusCode = 404;
+        throw error;
     }
 
-    return request
-}
+    if (request.passengerId.toString() !== passengerId.toString()) {
+        const error = new Error("Você não pode editar esta solicitação");
+        error.statusCode = 403;
+        throw error;
+    }
 
-const deleteRequest = async (id) => {
-    const request = await Request.findByIdAndDelete(id)
+    if (request.status !== "aberta") {
+        const error = new Error("Somente solicitações abertas podem ser editadas");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    const {
+        regions,
+        daysWeek,
+        departureSchedule,
+        scheduleReturn,
+        description
+    } = data;
+
+    if (regions !== undefined) request.regions = regions;
+    if (daysWeek !== undefined) request.daysWeek = daysWeek;
+    if (departureSchedule !== undefined) request.departureSchedule = departureSchedule;
+    if (scheduleReturn !== undefined) request.scheduleReturn = scheduleReturn;
+    if (description !== undefined) request.description = description;
+
+    await request.save();
+
+    return request;
+};
+
+const deleteRequest = async (id, passengerId) => {
+    const request = await Request.findById(id);
 
     if (!request) {
-        const error = new Error("Solicitação não encontrada")
-        error.statusCode = 404
-        throw error
+        const error = new Error("Solicitação não encontrada");
+        error.statusCode = 404;
+        throw error;
     }
 
-    return request
-}
+    if (request.passengerId.toString() !== passengerId.toString()) {
+        const error = new Error("Você não pode cancelar esta solicitação");
+        error.statusCode = 403;
+        throw error;
+    }
+
+    if (request.status !== "aberta") {
+        const error = new Error("Somente solicitações abertas podem ser canceladas");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    request.status = "cancelada";
+
+    await request.save();
+
+    return request;
+};
 
 export default {
     createRequest,
@@ -95,4 +140,4 @@ export default {
     getRequestById,
     updateRequest,
     deleteRequest
-}
+};

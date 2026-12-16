@@ -1,119 +1,106 @@
-import interestService from "../services/interestService.js"
+import interestService from "../services/interestService.js";
 
-const createInterest = async (req, res) => {
+const createInterest = async (req, res, next) => {
     try {
-        const { id } = req.params
-
         const interest = await interestService.createInterest(
-            id,
+            req.params.id,
+            req.user._id,
             req.body
-        )
+        );
 
         return res.status(201).json({
             message: "Interesse registrado com sucesso!",
-            interest
-        })
+            data: interest
+        });
+
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        })
+        next(error);
     }
-}
+};
 
-const getRequestInterests = async (req, res) => {
+const getRequestInterests = async (req, res, next) => {
     try {
-        const { id } = req.params
-
-        const interests = await interestService.getRequestInterests(id)
+        const interests = await interestService.getRequestInterests(
+            req.params.id,
+            req.user._id
+        );
 
         return res.status(200).json({
             message: "Interesses encontrados com sucesso!",
-            interests
-        })
+            data: interests
+        });
+
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        })
+        next(error);
     }
-}
+};
 
-const getMyInterests = async (req, res) => {
+const getMyInterests = async (req, res, next) => {
     try {
-        const { driverId } = req.query
-
-        if (!driverId) {
-            return res.status(400).json({
-                error: "ID do motorista é obrigatório."
-            })
-        }
-
-        const interests = await interestService.getMyInterests(driverId)
+        const interests = await interestService.getMyInterests(
+            req.user._id
+        );
 
         return res.status(200).json({
             message: "Seus interesses foram encontrados com sucesso!",
-            interests
-        })
+            data: interests
+        });
 
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        })
+        next(error);
     }
-}
+};
 
-const acceptInterest = async (req, res) => {
+const acceptInterest = async (req, res, next) => {
     try {
-        const { id } = req.params
-
-        const interest = await interestService.acceptInterest(id)
+        const contract = await interestService.acceptInterest(
+            req.params.id,
+            req.user._id
+        );
 
         return res.status(200).json({
-            message: "Interesse aceito com sucesso!",
-            interest
-        })
+            message: "Interesse aceito e contrato criado com sucesso!",
+            data: contract
+        });
 
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        })
+        next(error);
     }
-}
+};
 
-const rejectInterest = async (req, res) => {
+const rejectInterest = async (req, res, next) => {
     try {
-        const { id } = req.params
-
-        const interest = await interestService.rejectInterest(id)
+        const interest = await interestService.rejectInterest(
+            req.params.id,
+            req.user._id
+        );
 
         return res.status(200).json({
             message: "Interesse recusado com sucesso!",
-            interest
-        })
+            data: interest
+        });
 
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        })
+        next(error);
     }
-}
+};
 
-const withdrawInterest = async (req, res) => {
+const withdrawInterest = async (req, res, next) => {
     try {
-        const { id } = req.params
-
-        const interest = await interestService.withdrawInterest(id)
+        const interest = await interestService.withdrawInterest(
+            req.params.id,
+            req.user._id
+        );
 
         return res.status(200).json({
             message: "Interesse retirado com sucesso!",
-            interest
-        })
+            data: interest
+        });
 
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        })
+        next(error);
     }
-}
+};
 
 export default {
     createInterest,
@@ -122,4 +109,4 @@ export default {
     acceptInterest,
     rejectInterest,
     withdrawInterest
-}
+};

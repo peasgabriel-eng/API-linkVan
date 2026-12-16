@@ -16,6 +16,10 @@ const vehicleSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
+    color: {
+        type: String,
+        trim: true
+    },
     plate: {
         type: String,
         required: true,

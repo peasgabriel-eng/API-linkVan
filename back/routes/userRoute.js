@@ -1,16 +1,41 @@
 import express from "express";
 import userController from "../controllers/userController.js";
+import authMiddleware from "../middlewares/authMiddleware.js";
+import adminMiddleware from "../middlewares/adminMiddleware.js";
 
 const router = express.Router();
 
-router.post("/", userController.createUser)
+router.get(
+    "/me",
+    authMiddleware,
+    userController.getMe
+);
 
-router.get("/", userController.getAllUser)
+router.put(
+    "/me",
+    authMiddleware,
+    userController.updateUser
+);
 
-router.get("/:id",userController.getUserById)
+router.get(
+    "/",
+    authMiddleware,
+    adminMiddleware,
+    userController.getAllUser
+);
 
-router.put("/:id",userController.updateUser)
+router.get(
+    "/:id",
+    authMiddleware,
+    adminMiddleware,
+    userController.getUserById
+);
 
-router.delete("/:id",userController.deleteUser)
+router.delete(
+    "/:id",
+    authMiddleware,
+    adminMiddleware,
+    userController.deleteUser
+);
 
 export default router;

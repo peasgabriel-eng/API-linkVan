@@ -1,17 +1,39 @@
 import express from "express";
-import userController from "../controllers/vehicleControlle.js";
 import vehicleControlle from "../controllers/vehicleControlle.js";
+import authMiddleware from "../middlewares/authMiddleware.js";
+import driverMiddleware from "../middlewares/driverMiddleware.js";
 
 const router = express.Router();
 
-router.post("/",vehicleControlle.createVehicle)
+router.post(
+    "/",
+    authMiddleware,
+    driverMiddleware,
+    vehicleControlle.createVehicle
+);
 
-router.get("/",vehicleControlle.getAllVeh)
+router.get(
+    "/",
+    authMiddleware,
+    vehicleControlle.getAllVeh
+);
 
-router.get("/:id",vehicleControlle.getVehById)
+router.get(
+    "/:id",
+    authMiddleware,
+    vehicleControlle.getVehById
+);
 
-router.patch("/:id",vehicleControlle.updateVeh)
+router.patch(
+    "/:id",
+    authMiddleware,
+    vehicleControlle.updateVeh
+);
 
-router.delete("/:id",vehicleControlle.deleteVeh)
+router.delete(
+    "/:id",
+    authMiddleware,
+    vehicleControlle.deleteVeh
+);
 
 export default router;

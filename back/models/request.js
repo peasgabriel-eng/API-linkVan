@@ -30,7 +30,13 @@ const requestSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ["aberta", "em negociação", "contratada", "cancelada", "concluída"],
+        enum: [
+            "aberta",
+            "em negociação",
+            "contratada",
+            "cancelada",
+            "concluída"
+        ],
         default: "aberta"
     }
 }, {

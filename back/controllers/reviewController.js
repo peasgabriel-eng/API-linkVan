@@ -1,74 +1,54 @@
 import reviewService from "../services/reviewService.js";
 
-const createReview = async (req, res) => {
+const createReview = async (req, res, next) => {
     try {
-        const { id } = req.params;
-        const { passengerId, rating, comment } = req.body;
-
-        if (!passengerId || !rating) {
-            return res.status(400).json({
-                error: "Passageiro e nota são obrigatórios."
-            });
-        }
-
-        const review = await reviewService.createReview(id, {
-            passengerId,
-            rating,
-            comment
-        });
+        const review = await reviewService.createReview(
+            req.params.id,
+            req.user._id,
+            req.body
+        );
 
         return res.status(201).json({
-            message: "Avaliação criada com sucesso!",
-            review
+            message: "Avaliação criada com sucesso",
+            data: review
         });
 
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        });
+        next(error);
     }
 };
 
-const getUserReviews = async (req, res) => {
+const getUserReviews = async (req, res, next) => {
     try {
-        const { id } = req.params;
-
-        const reviews = await reviewService.getUserReviews(id);
+        const reviews = await reviewService.getUserReviews(
+            req.params.id
+        );
 
         return res.status(200).json({
-            message: "Avaliações encontradas com sucesso!",
-            reviews
+            message: "Avaliações encontradas com sucesso",
+            data: reviews
         });
 
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        });
+        next(error);
     }
 };
 
-const deleteReview = async (req, res) => {
+const deleteReview = async (req, res, next) => {
     try {
-        const { id } = req.params;
-        const { passengerId } = req.body;
-
-        if (!passengerId) {
-            return res.status(400).json({
-                error: "ID do passageiro é obrigatório."
-            });
-        }
-
-        const review = await reviewService.deleteReview(id, passengerId);
+        const review = await reviewService.deleteReview(
+            req.params.id,
+            req.user._id,
+            req.user.role
+        );
 
         return res.status(200).json({
-            message: "Avaliação excluída com sucesso!",
-            review
+            message: "Avaliação excluída com sucesso",
+            data: review
         });
 
     } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message
-        });
+        next(error);
     }
 };
 

@@ -4,7 +4,8 @@ const contratoSchema = new mongoose.Schema({
     requestId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Request",
-        required: true
+        required: true,
+        unique: true
     },
     passengerId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -24,7 +25,8 @@ const contratoSchema = new mongoose.Schema({
     interestId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Interest",
-        required: true
+        required: true,
+        unique: true
     },
     status: {
         type: String,

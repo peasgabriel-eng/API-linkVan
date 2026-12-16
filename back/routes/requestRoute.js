@@ -1,21 +1,58 @@
 import express from "express";
 import requestController from "../controllers/resquestController.js";
-
+import authMiddleware from "../middlewares/authMiddleware.js";
+import passengerMiddleware from "../middlewares/passengerMiddleware.js";
+import driverMiddleware from "../middlewares/driverMiddleware.js";
+import adminMiddleware from "../middlewares/adminMiddleware.js";
 
 const router = express.Router();
 
-router.post("/", requestController.createRequest);
+router.post(
+    "/",
+    authMiddleware,
+    passengerMiddleware,
+    requestController.createRequest
+);
 
-router.get("/", requestController.getAllRequest);
+router.get(
+    "/",
+    authMiddleware,
+    adminMiddleware,
+    requestController.getAllRequest
+);
 
-router.get("/available", requestController.getAvailableRequests);
+router.get(
+    "/available",
+    authMiddleware,
+    driverMiddleware,
+    requestController.getAvailableRequests
+);
 
-router.get("/:passengerId", requestController.getMyRequests);
+router.get(
+    "/mine",
+    authMiddleware,
+    passengerMiddleware,
+    requestController.getMyRequests
+);
 
-router.get("/:id/id", requestController.getRequestById);
+router.get(
+    "/:id",
+    authMiddleware,
+    requestController.getRequestById
+);
 
-router.put("/:id",requestController.updateRequest);
+router.put(
+    "/:id",
+    authMiddleware,
+    passengerMiddleware,
+    requestController.updateRequest
+);
 
-router.delete("/:id", requestController.deleteRequest)
+router.delete(
+    "/:id",
+    authMiddleware,
+    passengerMiddleware,
+    requestController.deleteRequest
+);
 
 export default router;

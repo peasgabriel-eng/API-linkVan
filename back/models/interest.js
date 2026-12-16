@@ -16,6 +16,11 @@ const interestSchema = new mongoose.Schema({
         ref: "Vehicle",
         required: true
     },
+    proposedPrice: {
+        type: Number,
+        required: true,
+        min: 0.01
+    },
     message: {
         type: String,
         trim: true
@@ -32,6 +37,11 @@ const interestSchema = new mongoose.Schema({
 }, {
     timestamps: true
 });
+
+interestSchema.index(
+    { requestId: 1, driverId: 1 },
+    { unique: true }
+);
 
 const Interest = mongoose.model("Interest", interestSchema);
 

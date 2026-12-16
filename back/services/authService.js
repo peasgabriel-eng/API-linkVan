@@ -1,83 +1,98 @@
-import bcrypt from "bcryptjs"
-import jwt from "jsonwebtoken"
-import User from "../models/User.js"
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import User from "../models/user.js";
 
 const register = async (data) => {
-    const { nome, email, password, telefone, role } = data
+    const { name, email, password, telephone, typeUser } = data;
 
-    if (!nome || !email || !password) {
-        throw new Error("Nome, email e senha são obrigatorios ")
+    if (!name || !email || !password || !telephone || !typeUser) {
+        throw new Error("Todos os campos são obrigatórios");
     }
 
-    const userExists = await User.findOne({ email })
+    if (!["passageiro", "motorista"].includes(typeUser)) {
+        throw new Error("Tipo de usuário inválido");
+    }
+
+    const userExists = await User.findOne({ email });
 
     if (userExists) {
-        throw new Error("Já existe um usuario com este email")
+        throw new Error("Email já utilizado");
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10)
+    const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await User.create({
-        nome,
+        name,
         email,
         password: hashedPassword,
-        telefone,
-        role: role || "user",
-        ativo: true
-    })
+        telephone,
+        typeUser,
+        role: "user",
+        active: true
+    });
 
-    return user
-
-}
+    return {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        telephone: user.telephone,
+        typeUser: user.typeUser,
+        role: user.role,
+        active: user.active
+    };
+};
 
 const login = async (data) => {
-    const { email, password } = data
+    const { email, password } = data;
 
     if (!email || !password) {
-        throw new Error("Email e senha obrigatorios")
+        throw new Error("Email e senha são obrigatórios");
     }
 
-    const user = await User.findOne({ email }).select("+password")
+    const user = await User.findOne({ email }).select("+password");
 
     if (!user) {
-        throw new Error("Email invalido")
+        throw new Error("Email ou senha inválidos");
     }
 
-    if (user.ativo === false) {
-        throw new Error("Usuario inativo")
+    if (user.active === false) {
+        throw new Error("Usuário inativo");
     }
 
-    const passwordIsCorrect = await bcrypt.compare(password, user.password)
+    const passwordIsCorrect = await bcrypt.compare(
+        password,
+        user.password
+    );
 
-    if (password === false) {
-        throw new Error("Senha incorreta")
+    if (passwordIsCorrect === false) {
+        throw new Error("Email ou senha inválidos");
     }
 
     const token = jwt.sign(
         {
-            id: user._id,
-            role: user.role
+            id: user._id
         },
         process.env.JWT_SECRET,
         {
-            expiresIn: process.env.JWT_EXPIRES_IN
+            expiresIn: process.env.JWT_EXPIRES_IN || "1d"
         }
-    )
+    );
 
     return {
         user: {
             _id: user._id,
-            nome: user.nome,
+            name: user.name,
             email: user.email,
-            telefone: user.telefone,
+            telephone: user.telephone,
+            typeUser: user.typeUser,
             role: user.role,
-            ativo: user.ativo,
+            active: user.active
         },
-        token,
+        token
     };
-}
+};
 
 export default {
     register,
-    login,
-}
+    login
+};
