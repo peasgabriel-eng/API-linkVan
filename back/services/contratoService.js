@@ -1,21 +1,22 @@
 import Contrato from "../models/contrato.js";
-import Request from "../models/request.js";
 
-// Consultar meus contratos
 const getMyContrato = async (userId) => {
     const services = await Contrato.find({
         $or: [
             { passengerId: userId },
             { driverId: userId }
         ]
-    });
+    })
+        .populate("passengerId", "name telephone email")
+        .populate("driverId", "name telephone email");
 
     return services;
 };
 
-// Consultar contrato pelo ID
 const getContractById = async (contractId, userId, role) => {
-    const contract = await Contrato.findById(contractId);
+    const contract = await Contrato.findById(contractId)
+        .populate("passengerId", "name telephone email")
+        .populate("driverId", "name telephone email");
 
     if (!contract) {
         const error = new Error("Contrato não encontrado");
@@ -23,11 +24,11 @@ const getContractById = async (contractId, userId, role) => {
         throw error;
     }
 
-    const isPassenger =
-        contract.passengerId.toString() === userId.toString();
+    const passengerId = contract.passengerId?._id ?? contract.passengerId;
+    const driverId = contract.driverId?._id ?? contract.driverId;
 
-    const isDriver =
-        contract.driverId.toString() === userId.toString();
+    const isPassenger = passengerId?.toString() === userId.toString();
+    const isDriver = driverId?.toString() === userId.toString();
 
     if (!isPassenger && !isDriver && role !== "admin") {
         const error = new Error("Você não pode consultar este contrato");
@@ -38,7 +39,7 @@ const getContractById = async (contractId, userId, role) => {
     return contract;
 };
 
-// Concluir contrato
+
 const completeContract = async (contractId, userId) => {
     const contract = await Contrato.findById(contractId);
 
@@ -71,7 +72,7 @@ const completeContract = async (contractId, userId) => {
     return contract;
 };
 
-// Cancelar contrato
+
 const cancelContract = async (contractId, userId, role) => {
     const contract = await Contrato.findById(contractId);
 
