@@ -72,7 +72,6 @@ const getRequestById = async (req, res, next) => {
             req.user.typeUser,
             req.user.role
         )
-        .populate("passengerId", "name telephone");
 
         return res.status(200).json({
             message: "Solicitação encontrada com sucesso",
