@@ -41,7 +41,8 @@ const getMyRequests = async (passengerId) => {
 };
 
 const getRequestById = async (id, userId, typeUser, role) => {
-    const request = await Request.findById(id);
+    const request = await Request.findById(id)
+        .populate("passengerId", "name telephone");
 
     if (!request) {
         const error = new Error("Solicitação não encontrada");
@@ -49,7 +50,8 @@ const getRequestById = async (id, userId, typeUser, role) => {
         throw error;
     }
 
-    const isOwner = request.passengerId.toString() === userId.toString();
+    const passengerId = request.passengerId?._id ?? request.passengerId;
+    const isOwner = passengerId?.toString() === userId.toString();
 
     if (
         !isOwner &&
