@@ -132,6 +132,26 @@ const deleteRequest = async (id, passengerId) => {
     return request;
 };
 
+const reopenRequest = async (id, passengerId) => {
+    const old = await Request.findById(id);
+
+    const fail = (message, statusCode) => {
+        const error = new Error(message);
+        error.statusCode = statusCode;
+        throw error;
+    };
+
+    if (!old) fail("Solicitação não encontrada", 404);
+    if (old.passengerId.toString() !== passengerId.toString()) {
+        fail("Você não pode reabrir esta solicitação", 403);
+    }
+    if (!["cancelada", "concluída"].includes(old.status)) {
+        fail("Somente solicitações encerradas podem ser reabertas", 400);
+    }
+
+    return createRequest(passengerId, old.toObject());
+};
+
 export default {
     createRequest,
     getAllRequest,
@@ -139,5 +159,6 @@ export default {
     getMyRequests,
     getRequestById,
     updateRequest,
-    deleteRequest
+    deleteRequest,
+    reopenRequest
 };

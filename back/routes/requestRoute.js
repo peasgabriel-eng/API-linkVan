@@ -55,4 +55,6 @@ router.delete(
     requestController.deleteRequest
 );
 
+router.post("/:id/reopen", authMiddleware, passengerMiddleware, requestController.reopenRequest);
+
 export default router;

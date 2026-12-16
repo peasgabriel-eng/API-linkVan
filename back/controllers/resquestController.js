@@ -118,6 +118,15 @@ const deleteRequest = async (req, res, next) => {
     }
 };
 
+const reopenRequest = async (req, res, next) => {
+    try {
+        const request = await requestService.reopenRequest(req.params.id, req.user._id);
+        return res.status(201).json({ message: "Solicitação reaberta", data: request });
+    } catch (error) {
+        next(error);
+    }
+};
+
 export default {
     createRequest,
     getAllRequest,
@@ -125,5 +134,6 @@ export default {
     getMyRequests,
     getRequestById,
     updateRequest,
-    deleteRequest
+    deleteRequest,
+    reopenRequest
 };
