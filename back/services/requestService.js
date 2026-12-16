@@ -51,13 +51,25 @@ const getRequestById = async (id, userId, typeUser, role) => {
     }
 
     const passengerId = request.passengerId?._id ?? request.passengerId;
-    const isOwner = passengerId?.toString() === userId.toString();
+    const isOwner = Boolean(passengerId && userId) &&
+        passengerId.toString() === userId.toString();
 
-    if (
-        !isOwner &&
-        role !== "admin" &&
-        !(typeUser === "motorista" && request.status === "aberta")
-    ) {
+    let isDriverAllowed = false;
+
+    if (typeUser === "motorista") {
+        if (request.status === "aberta") {
+            isDriverAllowed = true;
+        } else if (userId) {
+            const [hasInterest, hasContract] = await Promise.all([
+                Interest.exists({ requestId: request._id, driverId: userId }),
+                Contrato.exists({ requestId: request._id, driverId: userId })
+            ]);
+
+            isDriverAllowed = Boolean(hasInterest || hasContract);
+        }
+    }
+
+    if (!isOwner && role !== "admin" && !isDriverAllowed) {
         const error = new Error("Você não pode consultar esta solicitação");
         error.statusCode = 403;
         throw error;
