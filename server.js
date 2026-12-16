@@ -17,6 +17,8 @@ dotenv.config()
 const app = express()
 const PORT = 3232
 
+app.use(cors())
+
 app.use(express.json())
 
 app.use("/users", userRoute);
