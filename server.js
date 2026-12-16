@@ -10,7 +10,7 @@ import requesrRoute from "./back/routes/requestRoute.js";
 import interestRoute from "./back/routes/interestRoute.js";
 import contratoRouter from "./back/routes/contratoRoute.js";
 import reviewRouter from "./back/routes/reviewRoute.js"
-
+import authRoute from "./back/routes/authRoutes.js"
 
 dotenv.config()
 
@@ -21,6 +21,7 @@ app.use(cors())
 
 app.use(express.json())
 
+app.use("/auth", authRoute);
 app.use("/users", userRoute);
 app.use("/vehicle", vehicleRoute);
 app.use("/availability", availabilityRoute)
