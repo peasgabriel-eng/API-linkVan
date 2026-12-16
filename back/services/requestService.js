@@ -1,4 +1,7 @@
 import Request from "../models/request.js";
+import Interest from "../models/interest.js";
+import Contrato from "../models/contrato.js";
+
 
 const createRequest = async (passengerId, data) => {
     const {
